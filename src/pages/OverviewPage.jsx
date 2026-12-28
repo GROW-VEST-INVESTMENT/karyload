@@ -75,7 +75,7 @@ export default function OverviewPage() {
             {overview.escrow.length === 0 ? <p className="empty-state">No completed escrow activity is recorded.</p> : (
               <div className="table-panel">
                 <table><thead><tr><th>Currency</th><th>Recorded amount</th></tr></thead>
-                  <tbody>{overview.escrow.map((item) => <tr key={item._id}><td>{item._id}</td><td>{Number(item.heldAmount).toLocaleString()}</td></tr>)}</tbody>
+                  <tbody>{overview.escrow.map((item) => <tr key={item._id}><td data-label="Currency">{item._id}</td><td data-label="Recorded amount">{Number(item.heldAmount).toLocaleString()}</td></tr>)}</tbody>
                 </table>
               </div>
             )}

@@ -80,12 +80,12 @@ export default function EscrowLedgerPage() {
               {!loading && !error && ledger.length === 0 && <tr><td className="empty-cell" colSpan="6">No transactions match these filters.</td></tr>}
               {ledger.map((item) => (
                 <tr key={item._id}>
-                  <td><strong>{item.waybill?.publicId || "Unknown waybill"}</strong><span className="table-subtext reference-text">{item.providerReference || "No provider reference"}</span></td>
-                  <td>{item.provider || "—"}</td>
-                  <td>{humanize(item.stage)}</td>
-                  <td>{formatAmount(item.amount, item.currency)}</td>
-                  <td><span className={`status-badge ${item.state.toLowerCase()}`}>{humanize(item.state)}</span></td>
-                  <td>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</td>
+                  <td data-label="Waybill / reference"><strong>{item.waybill?.publicId || "Unknown waybill"}</strong><span className="table-subtext reference-text">{item.providerReference || "No provider reference"}</span></td>
+                  <td data-label="Provider">{item.provider || "—"}</td>
+                  <td data-label="Stage">{humanize(item.stage)}</td>
+                  <td data-label="Amount">{formatAmount(item.amount, item.currency)}</td>
+                  <td data-label="State"><span className={`status-badge ${item.state.toLowerCase()}`}>{humanize(item.state)}</span></td>
+                  <td data-label="Recorded">{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</td>
                 </tr>
               ))}
             </tbody>

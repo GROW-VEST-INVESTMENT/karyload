@@ -82,12 +82,12 @@ export default function ShipmentsPage() {
               {!loading && !error && shipments.length === 0 && <tr><td className="empty-cell" colSpan="6">No shipments match these filters.</td></tr>}
               {shipments.map((shipment) => (
                 <tr key={shipment._id}>
-                  <td><strong>{shipment.publicId}</strong><span className="table-subtext">{shipment.cargo?.summary || "Cargo details unavailable"}</span></td>
-                  <td>{shipment.origin?.city || shipment.origin?.country || "—"} <span aria-hidden="true">→</span> {shipment.destination?.city || shipment.destination?.country || "—"}<span className="table-subtext">{shipment.destination?.country || ""}</span></td>
-                  <td>{shipment.sender?.fullName || shipment.sender?.privacyAlias || "Account unavailable"}<span className="table-subtext">{shipment.sender?.privacyAlias || ""}</span></td>
-                  <td>{shipment.transporter?.fullName || shipment.transporter?.privacyAlias || "Not assigned"}{shipment.transporter?.privacyAlias && <span className="table-subtext">{shipment.transporter.privacyAlias}</span>}</td>
-                  <td><span className={`status-badge ${shipment.status.toLowerCase()}`}>{humanize(shipment.status)}</span></td>
-                  <td>{shipment.updatedAt ? new Date(shipment.updatedAt).toLocaleString() : "—"}</td>
+                  <td data-label="Waybill"><strong>{shipment.publicId}</strong><span className="table-subtext">{shipment.cargo?.summary || "Cargo details unavailable"}</span></td>
+                  <td data-label="Route">{shipment.origin?.city || shipment.origin?.country || "—"} <span aria-hidden="true">→</span> {shipment.destination?.city || shipment.destination?.country || "—"}<span className="table-subtext">{shipment.destination?.country || ""}</span></td>
+                  <td data-label="Sender">{shipment.sender?.fullName || shipment.sender?.privacyAlias || "Account unavailable"}<span className="table-subtext">{shipment.sender?.privacyAlias || ""}</span></td>
+                  <td data-label="Transporter">{shipment.transporter?.fullName || shipment.transporter?.privacyAlias || "Not assigned"}{shipment.transporter?.privacyAlias && <span className="table-subtext">{shipment.transporter.privacyAlias}</span>}</td>
+                  <td data-label="Status"><span className={`status-badge ${shipment.status.toLowerCase()}`}>{humanize(shipment.status)}</span></td>
+                  <td data-label="Last updated">{shipment.updatedAt ? new Date(shipment.updatedAt).toLocaleString() : "—"}</td>
                 </tr>
               ))}
             </tbody>

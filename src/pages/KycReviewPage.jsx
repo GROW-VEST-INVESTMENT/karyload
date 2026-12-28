@@ -69,9 +69,9 @@ export default function KycReviewPage() {
             <tbody>
               {users.map((user) => (
                 <tr key={user._id}>
-                  <td><strong>{user.fullName}</strong><span className="table-subtext">{user.privacyAlias || "Karyload ID pending"}</span></td>
-                  <td>{user.role}<span className="table-subtext">{user.phone || "No phone on record"}</span></td>
-                  <td>
+                  <td data-label="Applicant"><strong>{user.fullName}</strong><span className="table-subtext">{user.privacyAlias || "Karyload ID pending"}</span></td>
+                  <td data-label="Role / contact">{user.role}<span className="table-subtext">{user.phone || "No phone on record"}</span></td>
+                  <td data-label="Identity evidence">
                     <div>{user.kyc?.documentType || "Document"}{" "}
                       {user.kyc?.documentUrl && <a href={user.kyc.documentUrl} target="_blank" rel="noreferrer">View document</a>}
                       {user.kyc?.licenseUrl && !user.kyc?.documentUrl && <a href={user.kyc.licenseUrl} target="_blank" rel="noreferrer">View licence</a>}
@@ -82,7 +82,7 @@ export default function KycReviewPage() {
                       <a className="evidence-link" key={`${user._id}-vehicle-${index}`} href={url} target="_blank" rel="noreferrer">Vehicle photo {index + 1}</a>
                     ))}
                   </td>
-                  <td>
+                  <td data-label="Decision">
                     <div className="kyc-review-controls">
                       <button className="approve" disabled={busyId === user._id} onClick={() => review(user, "VERIFIED")}>{busyId === user._id ? "Saving…" : "Verify"}</button>
                       <input

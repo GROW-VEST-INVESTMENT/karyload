@@ -105,13 +105,13 @@ export default function UsersPage() {
               {!loading && !error && users.length === 0 && <tr><td className="empty-cell" colSpan="7">{total === 0 && role === "ALL" && status === "ALL" && kycStatus === "ALL" && !search ? "No senders or transporters are registered yet." : "No accounts match these filters."}</td></tr>}
               {users.map((user) => (
                 <tr key={user._id}>
-                  <td><strong>{user.fullName}</strong><span className="table-subtext">{user.privacyAlias || "Karyload ID pending"}</span></td>
-                  <td><span className={`role-badge ${user.role.toLowerCase()}`}>{humanize(user.role)}</span></td>
-                  <td><span>{user.email || "No email"}</span><span className="table-subtext">{user.phone || "No phone"}</span></td>
-                  <td>{user.phone ? (user.phoneVerified ? "Verified" : "Unverified") : "—"}</td>
-                  <td><span className={`status-badge ${user.kyc?.status?.toLowerCase() || "not_submitted"}`}>{humanize(user.kyc?.status || "NOT_SUBMITTED")}</span></td>
-                  <td><span className={`status-badge ${user.isActive ? "active" : "inactive"}`}>{user.isActive ? "Active" : "Inactive"}</span></td>
-                  <td>{formatDate(user.createdAt)}</td>
+                  <td data-label="Name / Karyload ID"><strong>{user.fullName}</strong><span className="table-subtext">{user.privacyAlias || "Karyload ID pending"}</span></td>
+                  <td data-label="Role"><span className={`role-badge ${user.role.toLowerCase()}`}>{humanize(user.role)}</span></td>
+                  <td data-label="Contact"><span>{user.email || "No email"}</span><span className="table-subtext">{user.phone || "No phone"}</span></td>
+                  <td data-label="Phone verification">{user.phone ? (user.phoneVerified ? "Verified" : "Unverified") : "—"}</td>
+                  <td data-label="KYC"><span className={`status-badge ${user.kyc?.status?.toLowerCase() || "not_submitted"}`}>{humanize(user.kyc?.status || "NOT_SUBMITTED")}</span></td>
+                  <td data-label="Account"><span className={`status-badge ${user.isActive ? "active" : "inactive"}`}>{user.isActive ? "Active" : "Inactive"}</span></td>
+                  <td data-label="Joined">{formatDate(user.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

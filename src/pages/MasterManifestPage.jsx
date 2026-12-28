@@ -123,12 +123,12 @@ export default function MasterManifestPage() {
             <thead><tr><th>Manifest</th><th>Transporter</th><th>Corridor</th><th>Status</th><th>Waybills</th><th>Created</th></tr></thead>
             <tbody>{manifests.map((manifest) => (
               <tr key={manifest._id}>
-                <td><strong>{manifest.manifestNumber}</strong></td>
-                <td>{manifest.transporter?.privacyAlias || manifest.transporter?.fullName || "Not assigned"}</td>
-                <td>{manifest.corridor?.originCountry || "—"} <span aria-hidden="true">→</span> {manifest.corridor?.destinationCountry || "—"}</td>
-                <td><span className={`status-badge ${manifest.status.toLowerCase()}`}>{manifest.status.replaceAll("_", " ")}</span></td>
-                <td>{manifest.waybills?.length || 0}</td>
-                <td>{manifest.createdAt ? new Date(manifest.createdAt).toLocaleString() : "—"}</td>
+                <td data-label="Manifest"><strong>{manifest.manifestNumber}</strong></td>
+                <td data-label="Transporter">{manifest.transporter?.privacyAlias || manifest.transporter?.fullName || "Not assigned"}</td>
+                <td data-label="Corridor">{manifest.corridor?.originCountry || "—"} <span aria-hidden="true">→</span> {manifest.corridor?.destinationCountry || "—"}</td>
+                <td data-label="Status"><span className={`status-badge ${manifest.status.toLowerCase()}`}>{manifest.status.replaceAll("_", " ")}</span></td>
+                <td data-label="Waybills">{manifest.waybills?.length || 0}</td>
+                <td data-label="Created">{manifest.createdAt ? new Date(manifest.createdAt).toLocaleString() : "—"}</td>
               </tr>
             ))}</tbody>
           </table>
