@@ -290,4 +290,7 @@ td { font-size: 14px; }
   }
   .table-panel td.empty-cell { display: block; }
   .table-panel td.empty-cell::before { content: none; }
+  :root input:not([type="checkbox"]):not([type="radio"]),
+  :root select,
+  :root textarea { font-size: 17px; }
 }
