@@ -56,22 +56,22 @@ export default function EscrowLedgerPage() {
   return (
     <div>
       <div className="page-heading">
-        <div><span className="eyebrow">Financial controls</span><h1>Escrow ledger</h1><p>Search and review payment and release records. This ledger is read-only.</p></div>
-        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>Refresh</button>
+        <div><span className="eyebrow">Finance</span><h1>Escrow ledger</h1><p>Review payment, release, refund, and dispute records. This ledger is read-only.</p></div>
+        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Refreshing…" : "Refresh data"}</button>
       </div>
       <section className="panel">
         <div className="filter-bar">
-          <label className="search-field">Search transactions
+          <label className="search-field">Search ledger
             <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Waybill ID or provider reference" maxLength={100} />
           </label>
-          <label>State<select value={state} onChange={(event) => { setState(event.target.value); setPage(1); }}>
+          <label>Payment status<select value={state} onChange={(event) => { setState(event.target.value); setPage(1); }}>
             <option value="ALL">All states</option><option value="PENDING">Pending</option><option value="COMPLETED">Completed</option><option value="FAILED">Failed</option>
           </select></label>
           <label>Stage<select value={stage} onChange={(event) => { setStage(event.target.value); setPage(1); }}>
             <option value="ALL">All stages</option>{stages.map((item) => <option value={item} key={item}>{humanize(item)}</option>)}
           </select></label>
         </div>
-        {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Try again</button></div>}
+        {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Retry</button></div>}
         <div className="table-status" aria-live="polite">{loading ? "Loading ledger…" : `${total.toLocaleString()} transaction${total === 1 ? "" : "s"} matching filters`}</div>
         <div className="table-panel">
           <table>

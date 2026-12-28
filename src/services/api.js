@@ -18,7 +18,7 @@ export function setAdminRole(role) {
 
 async function request(path, options = {}) {
   if (!API_BASE_URL) {
-    throw new Error("Admin API is not configured. Set VITE_API_BASE_URL in the Vercel project to your backend URL ending in /api, then redeploy.");
+    throw new Error("The Karyload service is not configured for this portal. Verify the API URL in the site settings, then redeploy.");
   }
 
   let response;
@@ -33,7 +33,7 @@ async function request(path, options = {}) {
     });
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error("Could not reach the Karyload API. Check that VITE_API_BASE_URL points to a deployed backend and that its CORS ADMIN_URL matches this admin site.");
+      throw new Error("We couldn’t connect to Karyload services. Confirm the service is online and this site is authorized to connect.");
     }
     throw error;
   }

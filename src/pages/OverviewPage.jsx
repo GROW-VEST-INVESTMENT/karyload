@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { api } from "../services/api";
 
 const metrics = [
-  { key: "pendingKyc", label: "Pending KYC", route: "/kyc", className: "metric-attention" },
+  { key: "pendingKyc", label: "Verifications awaiting review", route: "/kyc", className: "metric-attention" },
   { key: "activeShipments", label: "Active shipments", route: "/shipments?status=ACTIVE", className: "metric-primary" },
-  { key: "disputedShipments", label: "Disputed shipments", route: "/shipments?status=DISPUTED", className: "metric-danger" },
+  { key: "disputedShipments", label: "Shipments under dispute", route: "/shipments?status=DISPUTED", className: "metric-danger" },
   { key: "senders", label: "Active senders", route: "/users?role=SENDER", className: "metric-neutral" },
   { key: "transporters", label: "Active transporters", route: "/users?role=TRANSPORTER", className: "metric-neutral" },
-  { key: "escrow", label: "Escrow currencies", route: "/escrow", className: "metric-success" }
+  { key: "escrow", label: "Currencies with escrow", route: "/escrow", className: "metric-success" }
 ];
 
 export default function OverviewPage() {
@@ -43,14 +43,14 @@ export default function OverviewPage() {
   return (
     <div>
       <div className="page-heading">
-        <div><span className="eyebrow">Control tower</span><h1>Operations overview</h1><p>Live visibility across people, shipments, compliance, and funds.</p></div>
+        <div><span className="eyebrow">Operations</span><h1>Overview</h1><p>A current snapshot of accounts, shipments, verification, and escrow activity.</p></div>
         <div className="heading-actions">
-          {updatedAt && <span className="last-updated">Updated {updatedAt}</span>}
-          <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>Refresh</button>
+          {updatedAt && <span className="last-updated">Last updated {updatedAt}</span>}
+          <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Refreshing…" : "Refresh data"}</button>
         </div>
       </div>
 
-      {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Try again</button></div>}
+      {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Retry</button></div>}
       {loading && !overview && <p className="loading">Loading live operations data…</p>}
       {overview && (
         <>
@@ -71,8 +71,8 @@ export default function OverviewPage() {
           </div>
 
           <section className="panel overview-panel">
-            <div className="section-heading"><div><span className="eyebrow">Finance</span><h2>Completed escrow activity</h2></div><Link to="/escrow">Open ledger <span aria-hidden="true">→</span></Link></div>
-            {overview.escrow.length === 0 ? <p className="empty-state">No completed escrow activity is recorded.</p> : (
+            <div className="section-heading"><div><span className="eyebrow">Finance</span><h2>Escrow held by currency</h2></div><Link to="/escrow">View ledger <span aria-hidden="true">→</span></Link></div>
+            {overview.escrow.length === 0 ? <p className="empty-state">No escrow balances are currently recorded.</p> : (
               <div className="table-panel">
                 <table><thead><tr><th>Currency</th><th>Recorded amount</th></tr></thead>
                   <tbody>{overview.escrow.map((item) => <tr key={item._id}><td data-label="Currency">{item._id}</td><td data-label="Recorded amount">{Number(item.heldAmount).toLocaleString()}</td></tr>)}</tbody>

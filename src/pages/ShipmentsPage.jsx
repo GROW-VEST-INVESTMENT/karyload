@@ -56,28 +56,28 @@ export default function ShipmentsPage() {
   return (
     <div>
       <div className="page-heading">
-        <div><span className="eyebrow">Shipment operations</span><h1>Waybills</h1><p>Monitor shipment status, route, sender, and assigned transporter.</p></div>
-        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>Refresh</button>
+        <div><span className="eyebrow">Logistics</span><h1>Shipment management</h1><p>Track waybills, routes, assigned transporters, and delivery progress.</p></div>
+        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Refreshing…" : "Refresh data"}</button>
       </div>
       <section className="panel">
         <div className="filter-bar">
-          <label className="search-field">Search waybills
+          <label className="search-field">Search shipments
             <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Waybill ID, city, or country" maxLength={100} />
           </label>
           <label>Status
             <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
               <option value="ACTIVE">Active shipments</option>
-              <option value="DISPUTED">Disputed</option>
+              <option value="DISPUTED">Under dispute</option>
               <option value="ALL">All statuses</option>
               {statuses.map((item) => <option value={item} key={item}>{humanize(item)}</option>)}
             </select>
           </label>
         </div>
-        {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Try again</button></div>}
+        {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Retry</button></div>}
         <div className="table-status" aria-live="polite">{loading ? "Loading shipments…" : `${total.toLocaleString()} shipment${total === 1 ? "" : "s"}`}</div>
         <div className="table-panel">
           <table>
-            <thead><tr><th>Waybill</th><th>Route</th><th>Sender</th><th>Transporter</th><th>Status</th><th>Last updated</th></tr></thead>
+            <thead><tr><th>Waybill / cargo</th><th>Route</th><th>Sender</th><th>Transporter</th><th>Shipment status</th><th>Last updated</th></tr></thead>
             <tbody>
               {!loading && !error && shipments.length === 0 && <tr><td className="empty-cell" colSpan="6">No shipments match these filters.</td></tr>}
               {shipments.map((shipment) => (

@@ -62,32 +62,32 @@ export default function UsersPage() {
   return (
     <div>
       <div className="page-heading">
-        <div><span className="eyebrow">People & accounts</span><h1>Senders and transporters</h1><p>Find current accounts and check their verification and account status.</p></div>
-        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>Refresh</button>
+        <div><span className="eyebrow">Accounts</span><h1>User directory</h1><p>Search sender and transporter accounts and review their verification and account status.</p></div>
+        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Refreshing…" : "Refresh data"}</button>
       </div>
 
       <section className="panel">
         <div className="filter-bar">
-          <label className="search-field">Search accounts
+          <label className="search-field">Search users
             <input value={search} onChange={(event) => updateFilter(setSearch, event.target.value)} placeholder="Name, email, phone, or Karyload ID" maxLength={100} />
           </label>
-          <label>Role
+          <label>User type
             <select value={role} onChange={(event) => updateFilter(setRole, event.target.value)}>
               <option value="ALL">All roles</option>
               <option value="SENDER">Senders</option>
               <option value="TRANSPORTER">Transporters</option>
             </select>
           </label>
-          <label>Account
+          <label>Account status
             <select value={status} onChange={(event) => updateFilter(setStatus, event.target.value)}>
               <option value="ALL">All accounts</option>
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
             </select>
           </label>
-          <label>KYC
+          <label>Verification status
             <select value={kycStatus} onChange={(event) => updateFilter(setKycStatus, event.target.value)}>
-              <option value="ALL">All KYC states</option>
+              <option value="ALL">All verification statuses</option>
               <option value="NOT_SUBMITTED">Not submitted</option>
               <option value="PENDING">Pending review</option>
               <option value="VERIFIED">Verified</option>
@@ -96,22 +96,22 @@ export default function UsersPage() {
           </label>
         </div>
 
-        {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Try again</button></div>}
+        {error && <div className="inline-error" role="alert"><span>{error}</span><button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)}>Retry</button></div>}
         <div className="table-status" aria-live="polite">{loading ? "Loading accounts…" : `${total.toLocaleString()} account${total === 1 ? "" : "s"}`}</div>
         <div className="table-panel">
           <table>
-            <thead><tr><th>Name / Karyload ID</th><th>Role</th><th>Contact</th><th>Phone verification</th><th>KYC</th><th>Account</th><th>Joined</th></tr></thead>
+            <thead><tr><th>User / public ID</th><th>User type</th><th>Contact details</th><th>Phone verification</th><th>Identity verification</th><th>Account status</th><th>Registration date</th></tr></thead>
             <tbody>
-              {!loading && !error && users.length === 0 && <tr><td className="empty-cell" colSpan="7">{total === 0 && role === "ALL" && status === "ALL" && kycStatus === "ALL" && !search ? "No senders or transporters are registered yet." : "No accounts match these filters."}</td></tr>}
+              {!loading && !error && users.length === 0 && <tr><td className="empty-cell" colSpan="7">{total === 0 && role === "ALL" && status === "ALL" && kycStatus === "ALL" && !search ? "No user accounts have been registered yet." : "No users match the selected filters."}</td></tr>}
               {users.map((user) => (
                 <tr key={user._id}>
-                  <td data-label="Name / Karyload ID"><strong>{user.fullName}</strong><span className="table-subtext">{user.privacyAlias || "Karyload ID pending"}</span></td>
-                  <td data-label="Role"><span className={`role-badge ${user.role.toLowerCase()}`}>{humanize(user.role)}</span></td>
-                  <td data-label="Contact"><span>{user.email || "No email"}</span><span className="table-subtext">{user.phone || "No phone"}</span></td>
+                  <td data-label="User / public ID"><strong>{user.fullName}</strong><span className="table-subtext">{user.privacyAlias || "Public ID pending"}</span></td>
+                  <td data-label="User type"><span className={`role-badge ${user.role.toLowerCase()}`}>{humanize(user.role)}</span></td>
+                  <td data-label="Contact details"><span>{user.email || "Email not provided"}</span><span className="table-subtext">{user.phone || "Phone not provided"}</span></td>
                   <td data-label="Phone verification">{user.phone ? (user.phoneVerified ? "Verified" : "Unverified") : "—"}</td>
-                  <td data-label="KYC"><span className={`status-badge ${user.kyc?.status?.toLowerCase() || "not_submitted"}`}>{humanize(user.kyc?.status || "NOT_SUBMITTED")}</span></td>
-                  <td data-label="Account"><span className={`status-badge ${user.isActive ? "active" : "inactive"}`}>{user.isActive ? "Active" : "Inactive"}</span></td>
-                  <td data-label="Joined">{formatDate(user.createdAt)}</td>
+                  <td data-label="Identity verification"><span className={`status-badge ${user.kyc?.status?.toLowerCase() || "not_submitted"}`}>{humanize(user.kyc?.status || "NOT_SUBMITTED")}</span></td>
+                  <td data-label="Account status"><span className={`status-badge ${user.isActive ? "active" : "inactive"}`}>{user.isActive ? "Active" : "Inactive"}</span></td>
+                  <td data-label="Registration date">{formatDate(user.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

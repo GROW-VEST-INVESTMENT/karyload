@@ -111,7 +111,8 @@ export default function HubIntakePage() {
       setPhotoOne("");
       setPhotoTwo("");
       setInspectionNote("");
-      setResult(`Waybill ${data.waybill.publicId} recorded as ${data.waybill.status.replaceAll("_", " ")}.`);
+      const statusLabel = data.waybill.status.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+      setResult(`Intake recorded for waybill ${data.waybill.publicId}. Current status: ${statusLabel}.`);
       setRefreshKey((key) => key + 1);
       setFormKey((key) => key + 1);
     } catch (requestError) {
@@ -124,25 +125,25 @@ export default function HubIntakePage() {
   return (
     <div>
       <div className="page-heading">
-        <div><span className="eyebrow">Origin hub</span><h1>Hub intake</h1><p>Inspect eligible waybills, record dimensions, and attach intake evidence.</p></div>
-        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loadingWaybills}>Refresh queue</button>
+        <div><span className="eyebrow">Hub operations</span><h1>Shipment intake</h1><p>Record arrival inspections, confirm measurements, and attach supporting evidence.</p></div>
+        <button className="secondary-button" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loadingWaybills}>{loadingWaybills ? "Refreshing…" : "Refresh queue"}</button>
       </div>
 
       <form className="panel hub-intake-form" onSubmit={handleSubmit} key={formKey}>
-        <div className="section-heading"><div><span className="eyebrow">Inspection</span><h2>Record a shipment arrival</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">Inspection record</span><h2>Inspect an arriving shipment</h2></div></div>
         <div className="filter-bar hub-waybill-search">
-          <label className="search-field">Find a waybill
+          <label className="search-field">Search waybills
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search KL-12345" maxLength={100} />
           </label>
-          <label>Waybill awaiting inspection
+          <label>Shipment awaiting intake
             <select value={publicId} onChange={(event) => setPublicId(event.target.value)} required disabled={loadingWaybills}>
               <option value="">{loadingWaybills ? "Loading eligible waybills…" : "Select a waybill"}</option>
               {eligibleWaybills.map((waybill) => <option value={waybill.publicId} key={waybill._id}>{waybill.publicId} · {waybill.cargo?.summary || "Cargo"}</option>)}
             </select>
           </label>
         </div>
-        <p className="table-subtext">The queue shows up to 100 matches; search by public Waybill ID to find another shipment.</p>
-        {!loadingWaybills && !lookupError && eligibleWaybills.length === 0 && <p className="empty-state">No waybills are currently waiting for origin-hub inspection.</p>}
+        <p className="form-hint">The queue displays up to 100 results. Search by waybill ID to locate another shipment.</p>
+        {!loadingWaybills && !lookupError && eligibleWaybills.length === 0 && <p className="empty-state">No shipments are currently awaiting hub intake.</p>}
         {lookupError && <p className="inline-error" role="alert">{lookupError}</p>}
         {selectedWaybill && (
           <div className="corridor-summary">
@@ -156,22 +157,22 @@ export default function HubIntakePage() {
           <label>Length (cm)<input type="number" min="0.01" step="0.01" value={length} onChange={(event) => setLength(event.target.value)} required /></label>
           <label>Width (cm)<input type="number" min="0.01" step="0.01" value={width} onChange={(event) => setWidth(event.target.value)} required /></label>
           <label>Height (cm)<input type="number" min="0.01" step="0.01" value={height} onChange={(event) => setHeight(event.target.value)} required /></label>
-          <label>Inspection outcome<select value={approved ? "approved" : "rejected"} onChange={(event) => setApproved(event.target.value === "approved")}>
-            <option value="approved">Approved and sealed</option>
-            <option value="rejected">Rejected / disputed</option>
+          <label>Inspection decision<select value={approved ? "approved" : "rejected"} onChange={(event) => setApproved(event.target.value === "approved")}>
+            <option value="approved">Accept shipment</option>
+            <option value="rejected">Flag for dispute</option>
           </select></label>
-          {approved && <label>Tamper seal number<input minLength={4} maxLength={80} value={sealNumber} onChange={(event) => setSealNumber(event.target.value)} required /></label>}
-          <label>Intake photo 1 (max 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => handlePhotoChange(event, setPhotoOne)} required /></label>
-          <label>Intake photo 2 (max 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => handlePhotoChange(event, setPhotoTwo)} required /></label>
-          <label className="wide">{approved ? "Inspection notes (optional)" : "Reason for rejection"}
-            <textarea value={inspectionNote} onChange={(event) => setInspectionNote(event.target.value)} maxLength={500} minLength={approved ? undefined : 4} required={!approved} placeholder={approved ? "Note any relevant condition or handling details" : "Describe why the shipment could not be accepted"} />
+          {approved && <label>Security seal number<input minLength={4} maxLength={80} value={sealNumber} onChange={(event) => setSealNumber(event.target.value)} required /></label>}
+          <label>Inspection photo 1 (max 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => handlePhotoChange(event, setPhotoOne)} required /></label>
+          <label>Inspection photo 2 (max 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => handlePhotoChange(event, setPhotoTwo)} required /></label>
+          <label className="wide">{approved ? "Inspection notes (optional)" : "Reason for dispute"}
+            <textarea value={inspectionNote} onChange={(event) => setInspectionNote(event.target.value)} maxLength={500} minLength={approved ? undefined : 4} required={!approved} placeholder={approved ? "Record any relevant condition or handling details." : "Explain why the shipment cannot be accepted."} />
           </label>
         </div>
         {error && <p className="inline-error" role="alert">{error}</p>}
         {result && <p className="inline-success" role="status">{result}</p>}
         <div className="manifest-submit-row">
-          <span className="muted">Both photos are attached to the intake record.</span>
-          <button className="primary" type="submit" disabled={busy || loadingWaybills || !publicId || !photoOne || !photoTwo}>{busy ? "Saving intake…" : approved ? "Complete intake" : "Record dispute"}</button>
+          <span className="muted">Two inspection photos are required for every intake record.</span>
+          <button className="primary" type="submit" disabled={busy || loadingWaybills || !publicId || !photoOne || !photoTwo}>{busy ? "Submitting…" : approved ? "Submit intake record" : "Submit dispute"}</button>
         </div>
       </form>
     </div>

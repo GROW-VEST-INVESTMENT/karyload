@@ -79,7 +79,7 @@ function LoginPage({ onLogin }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
 
   async function login(event) {
     event.preventDefault();
@@ -89,7 +89,7 @@ function LoginPage({ onLogin }) {
     try {
       const data = await api.login(identifier.trim(), password);
       if (!["ADMIN", "HUB_AGENT"].includes(data.user.role)) {
-        setError("This account does not have control tower access.");
+        setError("This account is not authorized to access the operations workspace.");
         return;
       }
       if (rememberMe) localStorage.setItem(rememberedIdentifierKey, identifier.trim());
@@ -106,63 +106,67 @@ function LoginPage({ onLogin }) {
 
   return (
     <main className="login-page">
-      <section className="login-brand-panel" aria-label="Karyload Admin Control Tower">
-        <div className="login-brand-content sr-only">
+      <section className="login-brand-panel" aria-label="Karyload operations">
+        <div className="login-brand-content">
           <div className="login-wordmark">
             <KaryloadMark />
             <h1>Karyload</h1>
-            <p>Send · Track · Deliver</p>
+            <p>OPERATIONS</p>
           </div>
           <div className="login-brand-copy">
-            <h2>Admin Control Tower</h2>
-            <p>Manage operations, verify users<br className="desktop-break" /> and keep the logistics ecosystem secure.</p>
+            <h2>One workspace for your operations.</h2>
+            <p>Monitor shipments, support customers, and keep every hub moving.</p>
           </div>
         </div>
       </section>
 
       <section className="login-content">
         <form className="login-panel" onSubmit={login}>
-          <div className="secure-access"><LoginIcon name="shield" size={18} /><span>Secure Access</span></div>
+          <div className="secure-access"><LoginIcon name="shield" size={18} /><span>Protected access</span></div>
           <div className="login-heading">
-            <h2>Welcome Back</h2>
-            <p>Sign in to your Karyload Admin Panel</p>
+            <h2>Sign in</h2>
+            <p>Use your Karyload account to continue.</p>
           </div>
 
           <div className="login-fields">
-            <label className="sr-only" htmlFor="admin-identifier">Email address or phone number</label>
-            <div className="login-input-wrap">
-              <LoginIcon name="mail" size={21} />
-              <input
-                id="admin-identifier"
-                type={identifier.includes("@") ? "email" : "text"}
-                value={identifier}
-                onChange={(event) => setIdentifier(event.target.value)}
-                placeholder="Email Address"
-                autoComplete="username"
-                required
-              />
+            <div className="login-field">
+              <label className="field-label" htmlFor="admin-identifier">Email address or phone number</label>
+              <div className="login-input-wrap">
+                <LoginIcon name="mail" size={20} />
+                <input
+                  id="admin-identifier"
+                  type={identifier.includes("@") ? "email" : "text"}
+                  value={identifier}
+                  onChange={(event) => setIdentifier(event.target.value)}
+                  placeholder="name@example.com"
+                  autoComplete="username"
+                  required
+                />
+              </div>
             </div>
 
-            <label className="sr-only" htmlFor="admin-password">Password</label>
-            <div className="login-input-wrap">
-              <LoginIcon name="lock" size={21} />
-              <input
-                id="admin-password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Password"
-                autoComplete="current-password"
-                required
-              />
-              <button
-                className="password-visibility"
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                <LoginIcon name={showPassword ? "eye-off" : "eye"} size={20} />
-              </button>
+            <div className="login-field">
+              <label className="field-label" htmlFor="admin-password">Password</label>
+              <div className="login-input-wrap">
+                <LoginIcon name="lock" size={20} />
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  className="password-visibility"
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  <LoginIcon name={showPassword ? "eye-off" : "eye"} size={20} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -176,14 +180,14 @@ function LoginPage({ onLogin }) {
                   if (!event.target.checked) localStorage.removeItem(rememberedIdentifierKey);
                 }}
               />
-              <span>Remember Me</span>
+              <span>Remember my identifier on this device</span>
             </label>
             <button
               className="forgot-password"
               type="button"
-              onClick={() => setNotice("Password reset is not configured yet. Contact your system administrator.")}
+              onClick={() => setNotice("Password resets are managed by your system administrator.")}
             >
-              Forgot Password?
+              Need help signing in?
             </button>
           </div>
 
@@ -192,7 +196,7 @@ function LoginPage({ onLogin }) {
 
           <button className="login-submit" type="submit" disabled={busy}>
             <LoginIcon name="signin" size={21} />
-            <span>{busy ? "Signing in..." : "Sign In"}</span>
+            <span>{busy ? "Signing in…" : "Sign in"}</span>
           </button>
         </form>
       </section>
@@ -240,12 +244,12 @@ export default function App() {
     return () => { cancelled = true; };
   }, [authenticated, sessionAttempt]);
 
-  if (authenticated && sessionLoading) return <main className="session-state">Restoring your secure admin session...</main>;
+  if (authenticated && sessionLoading) return <main className="session-state">Restoring your session…</main>;
   if (authenticated && sessionError) {
     return (
       <main className="session-state">
         <p className="error">{sessionError}</p>
-        <button className="primary" onClick={() => setSessionAttempt((attempt) => attempt + 1)}>Retry connection</button>
+        <button className="primary" onClick={() => setSessionAttempt((attempt) => attempt + 1)}>Retry</button>
       </main>
     );
   }
