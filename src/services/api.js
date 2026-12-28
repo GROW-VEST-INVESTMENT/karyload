@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:4000/api" : "")).replace(/\/+$/, "");
 
 let token = localStorage.getItem("karyload_admin_token");
 
@@ -17,14 +17,26 @@ export function setAdminRole(role) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers
+  if (!API_BASE_URL) {
+    throw new Error("Admin API is not configured. Set VITE_API_BASE_URL in the Vercel project to your backend URL ending in /api, then redeploy.");
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers
+      }
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Could not reach the Karyload API. Check that VITE_API_BASE_URL points to a deployed backend and that its CORS ADMIN_URL matches this admin site.");
     }
-  });
+    throw error;
+  }
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const error = new Error(body?.message || "The request could not be completed");
